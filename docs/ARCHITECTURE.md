@@ -1,4 +1,4 @@
-# ColdChain 아키텍처 & 클래스 상관관계 (학습/포트폴리오용)
+# ColdChain 아키텍처 & 클래스 상관관계 (학습 정리)
 
 > 다이어그램은 Mermaid 로 작성했습니다. GitHub, VS Code(Markdown Preview Mermaid Support 확장), IntelliJ 에서 그림으로 보입니다.
 > 소스 코드 각 파일 상단에도 같은 내용이 한글 주석으로 들어 있습니다.
@@ -29,7 +29,7 @@ flowchart LR
 
 | 서비스 | 맡은 일 | 이유 |
 |---|---|---|
-| Java | 시료·랙, 감사 로그, 알람 상태/에스컬레이션 | 트랜잭션·규제 준수(추적성) 로직 |
+| Java | 시료·랙, 감사 로그, 알람 상태/에스컬레이션 | 트랜잭션·추적성(Audit Trail) 로직 |
 | Python | 센서 생성, 이상 탐지, 통계 분석(Pandas) | 데이터 분석/ML 생태계 |
 | React | 모니터링/시료/알람/감사 화면 | |
 | PostgreSQL | 업무 데이터 + 시계열 통합 저장 | 파티셔닝, 트리거, 부분 인덱스 활용 |
@@ -190,7 +190,7 @@ erDiagram
 | 대용량 시계열 | `sensor_telemetry` 월별 RANGE 파티션, PK(freezer_id, recorded_at), BRIN |
 | 중복 격상 방지 | `FOR UPDATE SKIP LOCKED` |
 
-## 8. 공부 순서 추천
+## 8. 코드 학습 순서
 
 1. `db/02_schema.sql` — 데이터 구조와 제약조건(트리거/인덱스)부터 이해
 2. Python `domain/detector.py` → `services/simulator.py` → `services/pipeline.py` — 데이터가 만들어지고 판단되는 흐름
@@ -198,9 +198,9 @@ erDiagram
 4. Java `alarm` + `audit` — 상태 전이, 에스컬레이션, 감사 기록
 5. React `main.tsx` → `App.tsx` → `features/dashboard` → `features/samples`
 
-## 9. 포트폴리오에서 어필할 포인트 / 예상 질문
+## 9. 설계 의사결정 Q&A
 
-* **왜 Java 와 Python 을 나눴나?** 규제·트랜잭션 로직(Java)과 데이터 분석(Python)의 강점이 다르기 때문. 서비스 사이는 내부 키로 보호된 HTTP API 로만 연결.
+* **왜 Java 와 Python 을 나눴나?** 추적성·트랜잭션 로직(Java)과 데이터 분석(Python)이 각각 강점을 가진 영역이 다르기 때문. 서비스 사이는 내부 키로 보호된 HTTP API 로만 연결.
 * **고정 임계치만 쓰면 안 되는 이유는?** 임계치 초과는 이미 늦음 → 기울기/ETA/Z-score 로 전조를 포착 (`test_leak_is_detected_before_threshold`).
 * **감사 로그의 무결성을 어떻게 보장하나?** 같은 트랜잭션 기록 + DB 트리거 차단 + 해시 체인 검증.
 * **동시성은?** 슬롯 이중 입고는 부분 유니크 인덱스, 다중 서버 격상은 `SKIP LOCKED`.

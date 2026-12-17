@@ -1,8 +1,12 @@
 # ❄ ColdChain — 초저온 냉동고 시료 관리 & 이상 탐지 플랫폼
+> 센서 시뮬레이터 기반의 **개인 학습 프로젝트(PoC)** 입니다. 실제 장비 연동과 규제 밸리데이션은 범위에 포함하지 않았습니다.
+> 센서 데이터는 모두 시뮬레이터가 만든 가상 데이터입니다.
+
+▶ [실행 화면 영상 보기](docs/demo/demo.mp4)
 
 | 프로젝트 | 폴더 | 기술 | 포트 |
 |---|---|---|---|
-| 핵심 비즈니스 / 규제 준수 엔진 | `backend-java` | Java 21, Spring Boot 3.3 | 8080 |
+| 핵심 비즈니스 / 감사 추적(Audit Trail) 엔진 | `backend-java` | Java 21, Spring Boot 3.3 | 8080 |
 | 센서 수집 · 지능형 분석 | `analytics-python` | Python 3.10+, FastAPI, Pandas/NumPy, asyncpg | 8000 |
 | 대시보드 | `frontend-react` | React 18, TypeScript, Vite, TanStack Query, Recharts | 5173 |
 | 통합 저장소 | `db` | PostgreSQL 13+ (이미 설치된 로컬 DB 사용) | 5432 |
@@ -17,7 +21,7 @@
                        └──────────────────────┘ 텔레메트리 └──────────────┘
 ```
 
-> 📚 **학습/포트폴리오용 문서**: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — 클래스 상관관계, 시퀀스 다이어그램, ERD, 공부 순서, 면접 예상 질문.
+> 📚 **설계 문서**: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — 클래스 상관관계, 시퀀스 다이어그램, ERD, 학습 순서, 설계 의사결정 Q&A.
 > 모든 소스 파일 상단과 주요 로직에는 한글 주석이 달려 있습니다.
 
 ---------------------------------------------------------------------------
@@ -111,7 +115,7 @@ com.coldchain.<feature>/
 * `audit_log`: 추가 전용(UPDATE/DELETE/TRUNCATE 트리거 차단) + 이전 행 해시를 잇는 **해시 체인**
 * 알람 중복 방지: `(freezer_id, type) WHERE status <> 'RESOLVED'` 부분 유니크 인덱스 + `ON CONFLICT DO NOTHING`
 * 에스컬레이션: `FOR UPDATE SKIP LOCKED` 로 서버 다중화 시에도 중복 격상 방지
-* 센서가 정상으로 돌아와도 **미확인 알람은 사람이 확인해야 종료** (규제 준수 관점)
+* 센서가 정상으로 돌아와도 **미확인 알람은 사람이 확인해야 종료** (규제 환경의 추적성 요구를 참고한 설계)
 * `/api/internal/**` 는 `X-Internal-Key` 헤더로 보호 (Python 전용)
 
 **Python — 클린 아키텍처**
