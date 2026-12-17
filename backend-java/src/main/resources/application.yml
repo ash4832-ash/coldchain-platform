@@ -1,0 +1,32 @@
+# 웹 서버 포트
+server:
+  port: 8080
+
+spring:
+  application:
+    name: coldchain-backend
+  # PostgreSQL 접속 정보. 비밀번호는 환경변수 DB_PASSWORD 로 덮어쓸 수 있다 (${변수:기본값} 문법)
+  datasource:
+    url: jdbc:postgresql://localhost:5432/coldchain
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jackson:
+    time-zone: Asia/Seoul
+
+# ── 이 프로젝트의 사용자 정의 설정 (ColdChainProperties 레코드에 바인딩) ──
+coldchain:
+  # Python 서비스가 /api/internal/** 호출 시 보내는 키 (analytics-python/.env 의 INTERNAL_API_KEY 와 같아야 함)
+  internal-api-key: ${INTERNAL_API_KEY:dev-internal-key}
+  # CORS 허용 출처 (프론트 개발 서버)
+  cors-origins: http://localhost:5173
+  # 알람 자동 에스컬레이션 설정
+  escalation:
+    timeout-seconds: 60        # 데모용: 60초 내 미확인 시 다음 단계로 격상 (운영: 300~900)
+    poll-interval-ms: 10000
+
+# Actuator: /actuator/health 만 공개 (서버 상태 확인용)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

@@ -1,0 +1,62 @@
+/*
+ * [전역 스타일] 별도 UI 라이브러리 없이 순수 CSS 로 작성.
+ *  - :root 의 CSS 변수(--primary 등)로 색상을 한곳에서 관리
+ *  - 클래스 규칙: .card(박스) .badge(상태 배지) .btn(버튼) .modal(팝업) .row/.grid(레이아웃 유틸)
+ *  - .freezer.critical 의 pulse 애니메이션: 위험 상태 냉동고 카드가 깜빡이도록 함
+ *  - .rack-grid / .cell: 랙 맵의 10열 그리드와 칸(빈 칸 = 흰색, 시료 있음 = 파란색)
+ */
+:root {
+  --bg: #f3f5f9; --card: #fff; --text: #111827; --muted: #6b7280; --line: #e5e7eb;
+  --primary: #2563eb; --green: #16a34a; --amber: #d97706; --red: #dc2626; --blue: #2563eb;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Pretendard', -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+h2 { margin: 16px 0; font-size: 20px; } h3 { margin: 0 0 12px; font-size: 16px; }
+.layout main { max-width: 1280px; margin: 0 auto; padding: 8px 20px 40px; }
+.topbar { display: flex; align-items: center; gap: 28px; padding: 0 24px; height: 56px; background: #0f172a; color: #fff; }
+.topbar h1 { font-size: 18px; margin: 0; }
+.topbar nav { display: flex; gap: 6px; flex: 1; }
+.topbar nav a { color: #cbd5e1; text-decoration: none; padding: 8px 14px; border-radius: 6px; }
+.topbar nav a.active { background: #1e293b; color: #fff; }
+.actor { display: flex; gap: 8px; align-items: center; color: #cbd5e1; }
+.pill { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 10px; font-size: 12px; text-align: center; color: #fff; }
+.pill.red { background: var(--red); } .pill.amber { background: var(--amber); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+.grid.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.freezer { cursor: pointer; margin: 0; border-width: 2px; transition: box-shadow .15s; }
+.freezer:hover { box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+.freezer.selected { border-color: var(--primary); }
+.freezer.warning { background: #fffbeb; } .freezer.critical { background: #fef2f2; border-color: var(--red); animation: pulse 1.4s infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 4px rgba(220,38,38,.18); } }
+.temp { font-size: 36px; font-weight: 700; margin: 8px 0 2px; font-variant-numeric: tabular-nums; }
+.findings { margin: 8px 0 0; padding-left: 18px; color: var(--red); font-size: 12px; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; margin: 10px 0 6px; overflow: hidden; }
+.bar div { height: 100%; background: var(--primary); }
+.tag { margin-left: 8px; background: #fef3c7; padding: 1px 6px; border-radius: 4px; }
+.row { display: flex; align-items: center; } .row.between { justify-content: space-between; } .row.gap { gap: 8px; } .row.wrap { flex-wrap: wrap; }
+.muted { color: var(--muted); } .small { font-size: 12px; } .center { text-align: center; } .mono { font-family: ui-monospace, Menlo, monospace; }
+.error { color: var(--red); } .ok { color: var(--green); font-weight: 600; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+.badge.green { background: #dcfce7; color: #166534; } .badge.amber { background: #fef3c7; color: #92400e; }
+.badge.red { background: #fee2e2; color: #991b1b; } .badge.blue { background: #dbeafe; color: #1e40af; } .badge.gray { background: #e5e7eb; color: #374151; }
+.btn { border: 1px solid var(--line); background: #fff; padding: 7px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+.btn:hover { background: #f9fafb; } .btn:disabled { opacity: .5; cursor: default; }
+.btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); } .btn.primary:hover { background: #1d4ed8; }
+.btn.danger { color: var(--red); border-color: #fecaca; } .btn.danger.primary, .modal .btn.danger { background: var(--red); color: #fff; border-color: var(--red); }
+.btn.ghost { border-color: transparent; background: transparent; } .btn.sm { padding: 3px 8px; font-size: 12px; margin-right: 4px; }
+select, input, textarea { padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; font-family: inherit; background: #fff; }
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; } .field > span { font-size: 12px; color: var(--muted); } .grow { flex: 1; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; } td.actions { white-space: nowrap; } td.detail { max-width: 380px; font-size: 12px; color: #374151; word-break: break-all; }
+tr.row-critical { background: #fef2f2; }
+.tabs { display: flex; gap: 4px; margin-bottom: 12px; } .tabs button { border: 0; background: transparent; padding: 8px 16px; cursor: pointer; border-bottom: 2px solid transparent; font-size: 14px; }
+.tabs button.active { border-color: var(--primary); color: var(--primary); font-weight: 600; }
+.racks { display: flex; gap: 20px; flex-wrap: wrap; } .rack-grid { display: grid; grid-template-columns: repeat(10, 18px); gap: 3px; margin-top: 6px; }
+.cell { width: 18px; height: 18px; border: 1px solid #cbd5e1; background: #fff; border-radius: 3px; cursor: pointer; padding: 0; }
+.cell.full { background: #3b82f6; border-color: #2563eb; } .cell:hover { outline: 2px solid #f59e0b; }
+.demo-box { margin-top: 14px; padding: 12px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; display: grid; gap: 8px; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.45); display: flex; align-items: center; justify-content: center; z-index: 50; }
+.modal { background: #fff; border-radius: 12px; padding: 20px; width: 480px; max-width: 94vw; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; } .modal-head h3 { margin: 0; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
